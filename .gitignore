@@ -1,0 +1,18 @@
+# Секреты и рабочие данные — в репозиторий не попадают
+.env
+*.db
+bot.log
+*.csv
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# ОС и редакторы
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

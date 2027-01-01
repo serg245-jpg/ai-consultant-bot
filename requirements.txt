@@ -1,0 +1,6 @@
+aiogram>=3.7,<4.0
+python-dotenv>=1.0,<2.0
+# aiohttp — HTTP-клиент для запросов к DeepSeek API (идёт в комплекте с aiogram, фиксируем явно)
+aiohttp>=3.9
+# База часовых поясов для zoneinfo (обязательна на Windows)
+tzdata>=2024.1
