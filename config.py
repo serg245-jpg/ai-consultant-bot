@@ -160,7 +160,7 @@ def _load_settings() -> Settings:
         work_days=_parse_days(_env("WORK_DAYS", "1-5")),
         work_hours=_parse_hours(_env("WORK_HOURS", "10-19")),
         cooldown_minutes=_int_env("COOLDOWN_MINUTES", 5),
-        deepseek_api_key=_env("DEEPSEEK_API_KEY"),
+        deepseek_api_key=_env("AI_API_KEY") or _env("DEEPSEEK_API_KEY"),
         ai_base_url=_env("AI_BASE_URL", "https://api.deepseek.com/v1"),
         ai_model=_env("AI_MODEL", "deepseek-chat"),
         ai_temperature=_float_env("AI_TEMPERATURE", 0.3),
