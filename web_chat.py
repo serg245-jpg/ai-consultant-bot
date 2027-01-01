@@ -57,7 +57,12 @@ def build_app() -> web.Application:
 
     async def health(request: web.Request) -> web.Response:
         return web.json_response(
-            {"ok": True, "ai": ai.is_configured(), "model": settings.ai_model}
+            {
+                "ok": True,
+                "ai": ai.is_configured(),
+                "demo": ai.is_demo(),
+                "model": settings.ai_model,
+            }
         )
 
     async def chat(request: web.Request) -> web.Response:
@@ -113,7 +118,12 @@ async def main(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT) -> None:
     await runner.setup()
     await web.TCPSite(runner, host, port).start()
 
-    status = f"включён · {settings.ai_model}" if ai.is_configured() else "выключен (нет DEEPSEEK_API_KEY)"
+    if ai.is_demo():
+        status = "демо-режим (без модели)"
+    elif ai.is_configured():
+        status = f"включён · {settings.ai_model}"
+    else:
+        status = "выключен (нет DEEPSEEK_API_KEY)"
     print(f"Веб-чат AI-консультанта: http://{host}:{port}")
     print(f"AI: {status}. Ctrl+C — остановить.")
 

@@ -117,6 +117,7 @@ class Settings:
     ai_price_in: float
     ai_price_out: float
     ai_knowledge: str
+    ai_demo: bool
 
     # --- сеть ---
     polling_timeout: int
@@ -168,6 +169,7 @@ def _load_settings() -> Settings:
         ai_price_in=_float_env("AI_PRICE_IN", 0.27),
         ai_price_out=_float_env("AI_PRICE_OUT", 1.10),
         ai_knowledge=_env("AI_KNOWLEDGE"),
+        ai_demo=_env("AI_DEMO").lower() in {"1", "true", "yes", "on"},
         polling_timeout=_int_env("POLLING_TIMEOUT", 9, minimum=1),
         telegram_proxy=_env("TELEGRAM_PROXY"),
     )

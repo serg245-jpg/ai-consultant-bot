@@ -106,7 +106,12 @@ async def cmd_stats(message: Message) -> None:
         messages["tokens_in"] / 1_000_000 * settings.ai_price_in
         + messages["tokens_out"] / 1_000_000 * settings.ai_price_out
     )
-    ai_status = f"включён · {settings.ai_model}" if ai.is_configured() else "выключен (нет ключа)"
+    if ai.is_demo():
+        ai_status = "демо-режим (без модели)"
+    elif ai.is_configured():
+        ai_status = f"включён · {settings.ai_model}"
+    else:
+        ai_status = "выключен (нет ключа)"
 
     by_status = "\n".join(
         f"  {label}: <b>{data['by_status'].get(status, 0)}</b>"

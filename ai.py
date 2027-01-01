@@ -49,9 +49,14 @@ def estimate_tokens(text: str) -> int:
     return max(1, len(text) // 3) if text else 0
 
 
+def is_demo() -> bool:
+    """Демо-режим: отвечаем по сценарию, без внешней модели (когда ключа нет)."""
+    return settings.ai_demo and not settings.ai_enabled
+
+
 def is_configured() -> bool:
-    """Настроен ли доступ к модели (есть ключ API)."""
-    return settings.ai_enabled
+    """Можно ли отвечать: есть ключ API или включён демо-режим."""
+    return settings.ai_enabled or settings.ai_demo
 
 
 class AIClient:
@@ -127,12 +132,74 @@ class AIClient:
         )
 
 
+# --- Демо-режим (без внешней модели) ----------------------------------------
+
+DEMO_WELCOME = (
+    "Здравствуйте! Я AI-консультант (демо-режим). Подскажу по услугам, ценам "
+    "и срокам, а при необходимости помогу оставить заявку менеджеру."
+)
+
+_DEMO_RULES = (
+    (("привет", "здравств", "добр"), DEMO_WELCOME),
+    (("цен", "стоим", "сколько", "прайс"),
+     "Стоимость зависит от задачи. Ориентиры: Telegram-бот приёма заявок — от 30 000 ₽, "
+     "AI-ассистент — от 60 000 ₽, лендинг — от 25 000 ₽. Точную цену назовём после "
+     "короткого обсуждения задачи."),
+    (("срок", "быстро", "когда", "долго"),
+     "Базового бота собираем за 3–5 дней, полную версию с базой и админ-панелью — за 1–2 недели. "
+     "Сроки фиксируем до старта."),
+    (("оплат", "предоплат", "договор"),
+     "Работаем по предоплате 50 %, остаток — после демонстрации результата. "
+     "Даём гарантию 30 дней на ошибки кода."),
+    (("бот",),
+     "Делаю Telegram-ботов на Python: приём заявок, запись клиентов, уведомления, интеграции. "
+     "Показываю рабочую версию до оплаты."),
+    (("сайт", "лендинг", "магазин"),
+     "Делаю сайты и лендинги: адаптивная вёрстка, формы, заявки приходят прямо в Telegram."),
+)
+
+_DEMO_FALLBACK = (
+    "Принял вопрос. Могу рассказать про услуги, цены и сроки или оформить заявку — "
+    "нажмите «Оставить заявку», и менеджер свяжется."
+)
+
+
+def _demo_text(question: str) -> str:
+    """Ответ по сценарию: ищем ключевые слова в вопросе."""
+    text = (question or "").lower()
+    for keys, answer in _DEMO_RULES:
+        if any(key in text for key in keys):
+            return answer
+    return _DEMO_FALLBACK
+
+
+def _demo_answer(messages: list[dict]) -> AIResult:
+    """Готовит демо-ответ в формате AIResult (как будто ответила модель)."""
+    question = next(
+        (str(m.get("content", "")) for m in reversed(messages) if m.get("role") == "user"),
+        "",
+    )
+    reply = _demo_text(question)
+    prompt = " ".join(str(m.get("content", "")) for m in messages)
+    return AIResult(
+        text=reply,
+        prompt_tokens=estimate_tokens(prompt),
+        completion_tokens=estimate_tokens(reply),
+        model="demo",
+    )
+
+
 # Единственный клиент на процесс
 client = AIClient()
 
 
 async def ask(messages: list[dict]) -> AIResult:
-    """Обёртка вокруг client.ask — её вызывают обработчики."""
+    """Обёртка вокруг client.ask — её вызывают обработчики.
+
+    В демо-режиме (AI_DEMO=1 и нет ключа) отвечает по сценарию, без сети.
+    """
+    if is_demo():
+        return _demo_answer(messages)
     return await client.ask(messages)
 
 

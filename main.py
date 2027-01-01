@@ -92,7 +92,8 @@ async def main() -> None:
     logger.info("База диалогов готова: %s", storage.DB_PATH)
     logger.info(
         "AI: %s (модель %s)",
-        "включён" if ai.is_configured() else "выключен (нет DEEPSEEK_API_KEY)",
+        "демо-режим (без модели)" if ai.is_demo()
+        else ("включён" if ai.is_configured() else "выключен (нет DEEPSEEK_API_KEY)"),
         settings.ai_model,
     )
 
