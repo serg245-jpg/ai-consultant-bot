@@ -47,8 +47,10 @@ PAGE = """<!doctype html>
 <script>
 const log=document.getElementById('log'),form=document.getElementById('form'),
       input=document.getElementById('text'),send=document.getElementById('send');
-if(!localStorage.getItem('sid'))localStorage.setItem('sid',crypto.randomUUID());
-const sid=localStorage.getItem('sid');
+function newSid(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();}catch(e){}
+  return 's-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);}
+let sid=null;try{sid=localStorage.getItem('sid');}catch(e){}
+if(!sid){sid=newSid();try{localStorage.setItem('sid',sid);}catch(e){}}
 function add(text,cls,meta){const d=document.createElement('div');d.className='msg '+cls;
   d.textContent=text;
   if(meta){const m=document.createElement('div');m.className='meta';m.textContent=meta;d.appendChild(m);}
